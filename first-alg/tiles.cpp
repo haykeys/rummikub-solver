@@ -152,22 +152,3 @@ vector<string> tiles_to_string(const Tiles& tiles) {
     return gridstr;
 }
 
-
-// -------------------------------------------------
-
-// sum face values
-// wait is this even needed bc i can just access the indeces of the grid and sum them
-// i guess this would make it simpler but we'll decide later on
-
-// int sum_tiles() {
-
-// }
-
-// -------------------------------------------------
-
-int main() {
-
-    Tiles hand;
-    Tiles board;
-
-}
