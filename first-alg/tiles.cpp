@@ -1,12 +1,14 @@
-// 
-
+// includes functions that have to do with tiles + sets of tiles such as board/hand
 
 #include <iostream>
 #include <string>
+#include <vector>
 #include "vendor/nlohmann/json.hpp"
 
 using json = nlohmann::json;
 using namespace std;
+
+// -------------------------------------------------
 
 enum Color {
     R = 0,
@@ -30,7 +32,7 @@ struct Tiles {
 
 // -------------------------------------------------
 
-// parse tile, tile to string (as represented in game, bc this 2d array
+// parse tile, string to tile (as represented in game, bc this 2d array
 // representation is so that we can look at our tiles more efficiently)
 
 bool parse_tile(const string s, Tile& out) {
@@ -63,7 +65,7 @@ bool parse_tile(const string s, Tile& out) {
     string s_number = s.substr(0, s.size()-1);
     int number = stoi(s_number); // convert string to integer
 
-    if (number < 0 || number > 13) {
+    if (number < 1 || number > 13) {
         return false;
     }
 
@@ -101,10 +103,71 @@ bool remove_tile(Tiles& tiles, const Tile& t) {
 
 // -------------------------------------------------
 
+// print tiles (?)
+
+// tile (like one tile) to string & tiles (whole board/hand) to string
+
+string tile_to_string(const Tile& t) {
+    if (t.is_joker) return "JOKER";
+
+    string str_tile = to_string(t.number);
+
+    switch (t.color) {
+        case R:
+            str_tile.append("R"); break;
+        case B:
+            str_tile.append("B"); break;
+        case Y:
+            str_tile.append("Y"); break;
+        case K:
+            str_tile.append("K"); break;
+        default: break;
+    }
+    return str_tile;
+}
+
+vector<string> tiles_to_string(const Tiles& tiles) {
+    vector<string> gridstr;
+
+    // loop through grid
+        // if 0 -> move on
+        // if 1 -> push back 1 (call tile to string once + append to vector)
+        // if 2 -> push back 2 of the same tile to string output
+
+    for (int row = 0; row < 4; row++) { 
+        for (int col = 0; col < 13; col++) { 
+            int n = tiles.grid[row][col];
+
+            for (int k = 0; k < n; k++) {
+                Tile t = {Color(row), col + 1, false};
+                gridstr.push_back(tile_to_string(t));
+            }
+        }
+    }
+
+    for (int i = 0; i < tiles.jokers; i++) {
+        gridstr.push_back("JOKER");
+    }
+
+    return gridstr;
+}
+
+
+// -------------------------------------------------
+
+// sum face values
+// wait is this even needed bc i can just access the indeces of the grid and sum them
+// i guess this would make it simpler but we'll decide later on
+
+// int sum_tiles() {
+
+// }
+
+// -------------------------------------------------
+
 int main() {
 
     Tiles hand;
     Tiles board;
-
 
 }
