@@ -9,7 +9,7 @@
 using namespace std;
 
 // move for initial meld?
-// function to count sum of tile values
+// function to count sum of tile values?
 
 // Run: same color, consecutive numbers
 // may not exceed 13 tiles
@@ -48,16 +48,36 @@ void find_runs(const Tiles& tiles, vector<vector<Tile>>& out) {
 
 // Group: Same number all in different colors
 // at most 4 tiles
-vector<vector<Tile>> find_groups(const Tiles& tiles) {
+vector<vector<Color>> group_combos = {
+    {R, B, Y}, {B, Y, K}, {R, Y, K}, {R, B, K}, {R, B, Y, K}
+};
+
+void find_groups(const Tiles& tiles, vector<vector<Tile>>& out) {
+    for (int i = 0; i < 13; i++) {
+        for (const auto& combo : group_combos) {
+            bool valid = true;
+            for (Color c : combo) {
+                if (tiles.grid[c][i] == 0) valid = false;
+            }
+
+            if (valid) {
+                vector<Tile> s;
+                for (Color c : combo) {
+                    Tile t = {Color(c), i + 1, false};
+                    s.push_back(t);
+                }
+                out.push_back(s);
+            }
+        }
+    }
 
 }
 
 
 vector<vector<Tile>> find_candidates(const Tiles& tiles) {
     vector<vector<Tile>> candidates;
-    find_runs(tiles);
-    find_groups(tiles);
-
+    find_runs(tiles, candidates);
+    find_groups(tiles, candidates);
     return candidates;
 }
 
