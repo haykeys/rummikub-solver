@@ -1,5 +1,6 @@
 // includes functions that have to do with tiles + sets of tiles such as board/hand
 
+#pragma once
 #include <iostream>
 #include <string>
 #include <vector>
