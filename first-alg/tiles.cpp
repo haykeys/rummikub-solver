@@ -27,13 +27,10 @@ struct Tile {
 // for board & hand
 struct Tiles {
     int grid[4][13] = {}; // represented as grid; containing number of each tile
-    int jokers = 0; // count jokers
+    int jokers = 0; 
 };
 
 // -------------------------------------------------
-
-// parse tile, string to tile (as represented in game, bc this 2d array
-// representation is so that we can look at our tiles more efficiently)
 
 bool parse_tile(const string s, Tile& out) {
     if (s == "JOKER") { // for jokers, set color & number to random value
@@ -103,9 +100,7 @@ bool remove_tile(Tiles& tiles, const Tile& t) {
 
 // -------------------------------------------------
 
-// print tiles (?)
-
-// tile (like one tile) to string & tiles (whole board/hand) to string
+// tile to string & tiles (whole board/hand) to string
 
 string tile_to_string(const Tile& t) {
     if (t.is_joker) return "JOKER";
