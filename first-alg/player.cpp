@@ -3,69 +3,57 @@
 // Uses the vendored nlohmann/json single header (MIT, see vendor/).
 // See docs/PROTOCOL.md for the full protocol.
 #include <iostream>
+#include <string>
 
 #include "tiles.cpp"
 #include "move.cpp"
-#include "validator.cpp"
 
 #include "vendor/nlohmann/json.hpp"
 
 using json = nlohmann::json;
 using namespace std;
 
-// main reads input json
-// build board
-// build hand
-
-// call solver?
-// initial meld
-// moves after initial meld
-// 
-
-
-
 
 int main() {
 
     json turn;
     std::cin >> turn;  // the whole turn is one JSON document
-
-    // turn["hand"], turn["board"], turn["you_melded"], ... — your algorithm here.
     
-    // loop through all elements in "hand" and put them in hand grid
     auto hand_strs  = turn["hand"].get<vector<string>>();
+    bool melded = turn["you_melded"].get<bool>();
+    int T = turn["limits"]["max_cores"].get<int>();
+    auto board = turn["board"].get<vector<vector<string>>>();
+    //auto hand = turn["hand"].get<vector<vector<string>>>();
+
+    Tiles hand;
+    Tile t;
+
+    auto sets = solver(hand, melded, T);
+
+
+    if (sets.empty()) {
+        cout << json({{"draw", true}}).dump() << endl;
+    }
 
     for (string tile : hand_strs) {
         parse_tile(tile, t);
         add_tile(hand, t);
     }
 
-    // -------------------------------------------------
-
-    // hand and board
-
-    // if initial meld == false
-    if (turn["you_melded"] == false) {
-    
+    for (const auto& s : sets) {
+        vector<string> strs;
+        for (const Tile& x : s) {
+            remove_tile(hand, x);
+            strs.push_back(to_string(x));
+        }
+        board.push_back(strs);
     }
-        // move = solve initial meld (call funciton) -- use try & catch (fail anywhere = draw one)
 
-    // after melding
-        // move = after meld
-
-    // if move is None
-        // draw
-
-    // validate move
-    // print output (either draw or valid move)
-
-    // -------------------------------------------------
-
+    json out;
+    out["board"] = board;
+    out["hand"] = tiles_to_string(hand);
+    cout << out.dump() << endl;
 
     // Debug output goes to stderr, never stdout:
-    std::cerr << "hand has " << turn["hand"].size() << " tiles\n";
-
-    // Reply on stdout: exactly one JSON document. This starter always draws.
-    std::cout << json({{"draw", true}}).dump() << std::endl;
-    return 0;
+    cerr << "hand has " << turn["hand"].size() << " tiles\n";   
 }
