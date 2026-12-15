@@ -8,8 +8,20 @@
 
 using namespace std;
 
-// move for initial meld?
-// function to count sum of tile values?
+struct Result {
+    int score = 0;
+    vector<int> sets;
+ };
+
+
+// Compute sum of face values
+int sum_values(const vector<Tile>& s) {
+    int sum = 0;
+    for (const Tile& t : s) {
+            sum += t.number;
+    }
+    return sum;
+}
 
 // Run: same color, consecutive numbers
 // may not exceed 13 tiles
@@ -73,7 +85,6 @@ void find_groups(const Tiles& tiles, vector<vector<Tile>>& out) {
 
 }
 
-
 vector<vector<Tile>> find_candidates(const Tiles& tiles) {
     vector<vector<Tile>> candidates;
     find_runs(tiles, candidates);
@@ -81,16 +92,43 @@ vector<vector<Tile>> find_candidates(const Tiles& tiles) {
     return candidates;
 }
 
-// find valid sets within my board
-// find valid moves without refactoring board
-// find valid moves WITH refactoring board
+// -------------------------------------------------
 
-
-// finding potential moves vs. searching (enumerating?) to find the best move 
-                                // (^ this should be the part that is parallelized)
-
-void search() {
-
+// can i make these candidate sets with whatever tiles in my hand?
+bool can_make(const Tiles& hand, const vector<Tile>& s) {
+    for (const Tile& t : s) {
+        if (hand.grid[t.color][t.number - 1] == 0) return false;
+    }
+    return true;
 }
 
 
+// finding potential moves (above) vs. searching (enumerating?) to find the best move 
+                                // (^ this should be the part that is parallelized)
+
+// recursively search using DFS ... treat as tree
+void search(const Tiles& hand, const vector<vector<Tile>>& cands, int start, 
+            vector<int>& path, int score, Result& best) {
+
+    if (score > best.score) {
+        best.score = score;
+        best.sets = path;
+    }
+
+    for (int i = start; i < (int)cands.size(); i++) {
+
+    }
+
+    
+
+}
+
+Result worker(const Tiles& hand, const vector<vector<Tile>>& cands, int start, vector<int>& path, int score, Result& best) {
+
+}
+
+// parallel solve
+
+void solve(const Tiles& hand, melded, t) {
+
+}
