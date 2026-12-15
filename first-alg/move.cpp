@@ -116,19 +116,39 @@ void search(const Tiles& hand, const vector<vector<Tile>>& cands, int start,
     }
 
     for (int i = start; i < (int)cands.size(); i++) {
+        if (!can_make(hand, cands[i])) continue;
 
+        Tiles next = hand;
+        for (const Tile& t : cands[i]) {
+            remove_tile(next, t);
+        }
+        
+        path.push_back(i);
+        search(next, cands, i, path, score + sum_values(cands[i]), best);
+        path.pop_back();
     }
-
-    
-
 }
 
-Result worker(const Tiles& hand, const vector<vector<Tile>>& cands, int start, vector<int>& path, int score, Result& best) {
+// what each thread does
+// take a ticket from next (atomic) -> search that branch
+// Result worker(const Tiles& hand, const vector<vector<Tile>>& cands, int start, vector<int>& path, int score, Result& best) {
 
-}
+// }
 
-// parallel solve
 
-void solve(const Tiles& hand, melded, t) {
+// // parallel solver: which combination of tiles would score the highest for each turn?
+// Result parallel_solver(const Tiles& hand, const vector<vector<Tile>>& cands, int T) {
 
+// }
+
+
+// make candidates -> checks melded (t/f) -> returns sets i can make 
+// call parallel_solver
+// hand, melded = true if initial meld done and else false, T = number of threads (limits given in json)
+vector<vector<Tile>> solver(const Tiles& hand, bool melded, int T) {
+
+    return {};
+
+
+    // if (melded == false && best.score < 30) return {};
 }
