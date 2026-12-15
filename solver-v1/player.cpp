@@ -33,6 +33,7 @@ int main() {
 
     if (sets.empty()) {
         cout << json({{"draw", true}}).dump() << endl;
+        return 0;
     }
 
     for (string tile : hand_strs) {
@@ -44,16 +45,20 @@ int main() {
         vector<string> strs;
         for (const Tile& x : s) {
             remove_tile(hand, x);
-            strs.push_back(to_string(x));
+            strs.push_back(tile_to_string(x));
         }
         board.push_back(strs);
     }
 
-    json out;
-    out["board"] = board;
-    out["hand"] = tiles_to_string(hand);
-    cout << out.dump() << endl;
+    json out = {
+        {"board", board},
+        {"hand", tiles_to_string(hand)}
 
-    // Debug output goes to stderr, never stdout:
-    cerr << "hand has " << turn["hand"].size() << " tiles\n";   
+    };
+
+    cout << out.dump() << endl;
+    cerr << "hand has " << turn["hand"].size() << " tiles\n"; 
+    return 0;
+
+    // Debug output goes to stderr, never stdout:  
 }
