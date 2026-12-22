@@ -146,9 +146,17 @@ void search(const Tiles& hand, const vector<vector<Tile>>& cands, int start,
 // call parallel_solver
 // hand, melded = true if initial meld done and else false, T = number of threads (limits given in json)
 vector<vector<Tile>> solver(const Tiles& hand, bool melded, int T) {
+    vector<vector<Tile>> cands = find_candidates(hand);
 
-    return {};
+    vector<int> path;
+    Result best;
+    search(hand, cands, 0, path, 0, best);
 
+    if (melded == false && best.score < 30) return {};
 
-    // if (melded == false && best.score < 30) return {};
+    vector<vector<Tile>> answer;
+    for (int i : best.sets) {
+        answer.push_back(cands[i]);
+    }
+    return answer;
 }
