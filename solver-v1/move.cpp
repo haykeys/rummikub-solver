@@ -148,12 +148,13 @@ Result worker(const Tiles& hand, const vector<vector<Tile>>& cands, atomic<int>&
         }
         path.push_back(i);
         search(next, cands, i, path, sum_values(cands[i]), best);
+        path.pop_back();
     }
     return best;
 }
 
 
-// // parallel solver: which combination of tiles would score the highest for each turn?
+// parallel solver: which combination of tiles would score the highest for each turn?
 Result parallel_solver(const Tiles& hand, const vector<vector<Tile>>& cands, int T) {
     atomic<int> ticket = 0;
     atomic<int> next = 0;
