@@ -6,6 +6,7 @@
 #include <thread>
 #include <atomic>
 #include <future>
+#include <functional>
 #include "tiles.cpp"
 
 using namespace std;
@@ -156,8 +157,19 @@ Result worker(const Tiles& hand, const vector<vector<Tile>>& cands, atomic<int>&
 
 // parallel solver: which combination of tiles would score the highest for each turn?
 Result parallel_solver(const Tiles& hand, const vector<vector<Tile>>& cands, int T) {
-    atomic<int> ticket = 0;
-    atomic<int> next = 0;
+    atomic<int> ticket(0);
+
+    vector<future<Result>> futures;
+    for (int k = 0; k < T; k++) {
+        futures.push_back(async(launch::async, worker, cref(hand), cref(cands), ref(ticket)));
+    }
+
+    Result best;
+    for (auto& f : futures) {
+        Result r = f.get();
+        if (r.score > best.score) best = r;
+    }
+    return best;
 }
 
 
@@ -168,8 +180,7 @@ vector<vector<Tile>> solver(const Tiles& hand, bool melded, int T) {
     vector<vector<Tile>> cands = find_candidates(hand);
 
     vector<int> path;
-    Result best;
-    search(hand, cands, 0, path, 0, best);
+    Result best = parallel_solver(hand, cands, T);
 
     if (melded == false && best.score < 30) return {};
 
