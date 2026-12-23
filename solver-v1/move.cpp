@@ -4,6 +4,8 @@
 #include <iostream>
 #include <vector>
 #include <thread>
+#include <atomic>
+#include <future>
 #include "tiles.cpp"
 
 using namespace std;
@@ -131,15 +133,31 @@ void search(const Tiles& hand, const vector<vector<Tile>>& cands, int start,
 
 // what each thread does
 // take a ticket from next (atomic) -> search that branch
-// Result worker(const Tiles& hand, const vector<vector<Tile>>& cands, int start, vector<int>& path, int score, Result& best) {
+Result worker(const Tiles& hand, const vector<vector<Tile>>& cands, atomic<int>& ticket) {
+    vector<int> path;
+    Result best;
 
-// }
+    while (true) {
+        int i = ticket.fetch_add(1);
+        if (i >= (int)cands.size()) break;
+        if (!can_make(hand, cands[i])) continue;
+    
+        Tiles next = hand;
+        for (const Tile& t : cands[i]) {
+            remove_tile(next, t);
+        }
+        path.push_back(i);
+        search(next, cands, i, path, sum_values(cands[i]), best);
+    }
+    return best;
+}
 
 
 // // parallel solver: which combination of tiles would score the highest for each turn?
-// Result parallel_solver(const Tiles& hand, const vector<vector<Tile>>& cands, int T) {
-
-// }
+Result parallel_solver(const Tiles& hand, const vector<vector<Tile>>& cands, int T) {
+    atomic<int> ticket = 0;
+    atomic<int> next = 0;
+}
 
 
 // make candidates -> checks melded (t/f) -> returns sets i can make 
