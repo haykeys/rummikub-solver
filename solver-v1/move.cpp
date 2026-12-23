@@ -105,6 +105,71 @@ bool can_make(const Tiles& hand, const vector<Tile>& s) {
     return true;
 }
 
+// can i add this tile to this set?
+bool can_add(const vector<Tile>& s, const Tile& t) {
+    if (t.is_joker) return false;
+    for (const Tile& x : s) {
+        if (x.is_joker) return false;
+    }
+
+    // group or run?
+    bool group = (s[0].number == s[1].number);
+
+    if (group) {
+        if (s.size() >= 4) return false;
+        for (const Tile& x : s) {
+            if (x.color == t.color) return false;
+            if (x.number != t.number) return false;
+        }
+        return true;
+    }
+
+    // if run
+    if (s.size() >= 13) return false;
+    for (const Tile& x : s) {
+        if (x.color != t.color) return false;
+    }
+
+    int l = 13, h = 1;
+    for (const Tile& x : s) {
+        l = min(l, x.number);
+        h = max(h, x.number);
+    }
+    bool add_to_front = (t.number == l - 1);
+    bool add_to_back = (t.number == h + 1);
+    
+    return add_to_front || add_to_back;
+}
+
+// add hand tiles onto existing board sets; only after melding
+// returns how many tiles were added, so player.cpp knows whether we played anything
+int add_to_board(vector<vector<Tile>>& board, Tiles& hand) {
+    int added = 0;
+    bool changed = true;
+
+    // repeat until nothing fits: adding 9R to 6R 7R 8R can make 10R fit next
+    while (changed) {
+        changed = false;
+
+        for (auto& s : board) {
+            for (int row = 0; row < 4; row++) {
+                for (int col = 0; col < 13; col++) {  
+                    if (hand.grid[row][col] == 0) continue;   
+
+                    Tile t = {Color(row), col + 1, false};
+                    if (can_add(s, t)) {
+                        s.push_back(t);
+                        remove_tile(hand, t); 
+                        added++;
+                        changed = true;
+                    }
+                }
+            }
+        }
+    }
+    return added;
+}
+
 
 // finding potential moves (above) vs. searching (enumerating?) to find the best move 
                                 // (^ this should be the part that is parallelized)
