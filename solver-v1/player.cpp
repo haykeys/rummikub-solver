@@ -28,17 +28,16 @@ int main() {
     Tiles hand;
     Tile t;
 
+    for (string tile : hand_strs) {
+        if (parse_tile(tile, t)) add_tile(hand, t);
+    }
+
     auto sets = solver(hand, melded, T);
 
 
     if (sets.empty()) {
         cout << json({{"draw", true}}).dump() << endl;
         return 0;
-    }
-
-    for (string tile : hand_strs) {
-        parse_tile(tile, t);
-        add_tile(hand, t);
     }
 
     for (const auto& s : sets) {
@@ -59,6 +58,4 @@ int main() {
     cout << out.dump() << endl;
     cerr << "hand has " << turn["hand"].size() << " tiles\n"; 
     return 0;
-
-    // Debug output goes to stderr, never stdout:  
 }
