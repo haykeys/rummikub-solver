@@ -1,0 +1,12 @@
+# macOS folder metadata
+.DS_Store
+
+# Course-provided tools and templates (not part of this project)
+devkit/
+engine.py
+rummikub-templates/
+
+# Build output and submission archive
+solver/player
+*.o
+submission.zip
