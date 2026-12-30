@@ -21,7 +21,10 @@ struct Result {
 int sum_values(const vector<Tile>& s) {
     int sum = 0;
     for (const Tile& t : s) {
-            sum += t.number;
+        sum += t.number;
+        if (t.is_joker) {
+            sum += 30;
+        }
     }
     return sum;
 }
@@ -30,7 +33,6 @@ int sum_values(const vector<Tile>& s) {
 // may not exceed 13 tiles
 // may not repeat a number
 void find_runs(const Tiles& tiles, vector<vector<Tile>>& out) {
-
     for (int row = 0; row < 4; row++) { // color row
         for (int start = 0; start < 13; start++) {
             for (int k = 3; k <= 5; k++) { // run length
@@ -38,18 +40,25 @@ void find_runs(const Tiles& tiles, vector<vector<Tile>>& out) {
                 int end = start + k - 1;
                 if (end > 12) break;
 
-                // is every cell in the window >= 1?
-                bool valid = true;
+                // empty cells in window
+                int missing = 0;
                 for (int col = start; col <= end; col++) {
-                    if (tiles.grid[row][col] == 0) valid = false;
+                    if (tiles.grid[row][col] == 0) {
+                        missing++;
+                    }
                 }
 
-                // build the set (one tile per cell) and add it to the list
-                if (valid) {
+                // build the set: no gaps, or exactly one gap filled by a joker
+                if (missing == 0 || (missing == 1 && tiles.jokers >= 1)) {
                     vector<Tile> s;
                     for (int col = start; col <= end; col++) {
-                        Tile t = {Color(row), col + 1, false};
-                        s.push_back(t);
+                        if (tiles.grid[row][col] == 0) {
+                            Tile j = {R, 0, true}; // joker fills the gap
+                            s.push_back(j);
+                        } else {
+                            Tile t = {Color(row), col + 1, false};
+                            s.push_back(t);
+                        }
                     }
 
                     out.push_back(s);
@@ -70,16 +79,23 @@ vector<vector<Color>> group_combos = {
 void find_groups(const Tiles& tiles, vector<vector<Tile>>& out) {
     for (int i = 0; i < 13; i++) {
         for (const auto& combo : group_combos) {
-            bool valid = true;
+            // how many colors in this combo are missing?
+            int missing = 0;
             for (Color c : combo) {
-                if (tiles.grid[c][i] == 0) valid = false;
+                if (tiles.grid[c][i] == 0) missing++;
             }
 
-            if (valid) {
+            // build the set: no gaps, or exactly one color filled by a joker
+            if (missing == 0 || (missing == 1 && tiles.jokers >= 1)) {
                 vector<Tile> s;
                 for (Color c : combo) {
-                    Tile t = {Color(c), i + 1, false};
-                    s.push_back(t);
+                    if (tiles.grid[c][i] == 0) {
+                        Tile j = {R, 0, true}; // joker fills the missing color
+                        s.push_back(j);
+                    } else {
+                        Tile t = {Color(c), i + 1, false};
+                        s.push_back(t);
+                    }
                 }
                 out.push_back(s);
             }
@@ -99,10 +115,15 @@ vector<vector<Tile>> find_candidates(const Tiles& tiles) {
 
 // can i make these candidate sets with whatever tiles in my hand?
 bool can_make(const Tiles& hand, const vector<Tile>& s) {
+    int req = 0;
     for (const Tile& t : s) {
+        if (t.is_joker) {
+            req++;
+            continue;
+        }
         if (hand.grid[t.color][t.number - 1] == 0) return false;
     }
-    return true;
+    return req <= hand.jokers;
 }
 
 // can i add this tile to this set?
